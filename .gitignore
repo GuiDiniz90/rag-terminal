@@ -221,3 +221,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# rag-terminal: local vector index and private documents
+.index/
+data/docs/

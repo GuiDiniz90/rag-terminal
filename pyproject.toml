@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rag-terminal"
+version = "0.1.0"
+description = "A from-scratch RAG pipeline for the terminal, with no RAG framework."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy",
+    "pypdf",
+    "sentence-transformers",
+]
+
+[project.scripts]
+rag = "rag_terminal.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
