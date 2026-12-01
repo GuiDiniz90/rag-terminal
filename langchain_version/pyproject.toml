@@ -16,5 +16,8 @@ dependencies = [
     "sentence-transformers",
 ]
 
+[project.scripts]
+rag-lc = "rag_langchain.cli:main"
+
 [tool.setuptools.packages.find]
 where = ["src"]

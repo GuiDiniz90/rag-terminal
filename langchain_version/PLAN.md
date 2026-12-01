@@ -55,7 +55,7 @@ langchain_version/
 | `pypdf` | ler PDFs | a mesma da versão original |
 
 O pacote `langchain` não é necessário para este escopo. O `pip install --dry-run` encontrou uma
-combinação instalável no Python 3.14. A execução ainda não foi testada.
+combinação instalável no Python 3.14.
 
 ## Pontos de atenção (lidos no código-fonte dos pacotes)
 
@@ -66,7 +66,10 @@ combinação instalável no Python 3.14. A execução ainda não foi testada.
    `query_encode_kwargs={"prompt": "query: "}`. Se `query_encode_kwargs` ficar vazio, a pergunta
    usa o `encode_kwargs` e recebe o prefixo errado, sem erro.
 3. **Quebras de linha.** `HuggingFaceEmbeddings` troca `\n` por espaço antes de gerar os vetores.
-   A versão original não faz isso. Os scores podem diferir mesmo com chunks idênticos.
+   A versão original não faz isso. **Testado na Etapa 2: não faz diferença com o modelo E5.** O
+   tokenizer gerou os mesmos tokens com `\n` e com espaço em todos os chunks dos documentos de
+   exemplo (1000/200 e 300/60), e os vetores das duas versões foram iguais nos textos testados.
+   Com outro modelo, precisa ser testado de novo.
 4. **Splitter.** `RecursiveCharacterTextSplitter` tenta cortar em `\n\n`, depois `\n`, depois
    espaço. O original corta em espaços. Os chunks podem mudar.
 5. **Persistência.** `InMemoryVectorStore` tem `dump` e `load`, mas não registra qual modelo gerou
@@ -94,11 +97,11 @@ Um commit por etapa. Só avançar quando o critério de pronto for cumprido.
 **Aprender:** o objeto `Document` e como o splitter decide onde cortar.
 
 ### 2. Embeddings e busca (`retrieval.py`, `rag-lc ingest` e `search`)
-- [ ] `HuggingFaceEmbeddings` com os dois prefixos.
-- [ ] `InMemoryVectorStore`, com `dump`, `load` e o nome do modelo salvo.
-- [ ] `similarity_search_with_score` para mostrar os scores.
-- [ ] Testes com `DeterministicFakeEmbedding`, sem baixar modelo: salvar, carregar, `top_k`.
-- [ ] Teste: os prefixos certos chegam ao modelo na pergunta e nos documentos.
+- [x] `HuggingFaceEmbeddings` com os dois prefixos.
+- [x] `InMemoryVectorStore`, com `dump`, `load` e o nome do modelo salvo.
+- [x] `similarity_search_with_score` para mostrar os scores.
+- [x] Testes com `DeterministicFakeEmbedding`, sem baixar modelo: salvar, carregar, `top_k`.
+- [x] Teste: os prefixos certos chegam ao modelo na pergunta e nos documentos.
 
 **Pronto quando:** `rag-lc search` mostra fonte, score e texto.
 **Aprender:** o que `Embeddings` e `VectorStore` escondem em relação a `embedder.py` e `store.py`.
@@ -127,7 +130,7 @@ resposta. Mudar uma coisa por vez, com 300/60 e `top_k=3`:
 | C | LangChain | LangChain | efeito adicional do splitter |
 
 - [ ] Registrar posição do trecho correto e score. Para a pergunta sem resposta, só o maior score.
-- [ ] Se A e B diferirem, testar na rodada A a troca de `\n` por espaço para confirmar a causa.
+- [ ] A e B devem coincidir, porque os vetores foram iguais na Etapa 2. Se diferirem, investigar.
 - [ ] Rodar `ask` nas duas versões com as mesmas perguntas e anotar as respostas, incluindo se o
       modelo diz que não sabe sobre licença parental.
 
