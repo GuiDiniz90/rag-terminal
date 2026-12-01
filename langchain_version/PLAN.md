@@ -77,8 +77,8 @@ combinação instalável no Python 3.14. A execução ainda não foi testada.
 Um commit por etapa. Só avançar quando o critério de pronto for cumprido.
 
 ### 0. Preparação
-- [ ] Criar `pyproject.toml`, a pasta do pacote e o ambiente; ignorar `.index-lc/`.
-- [ ] Na raiz: `python -m venv langchain_version/.venv`, ativar e rodar
+- [x] Criar `pyproject.toml`, a pasta do pacote e o ambiente; ignorar `.index-lc/`.
+- [x] Na raiz: `python -m venv langchain_version/.venv`, ativar e rodar
       `pip install -e . -e ./langchain_version` (as duas versões, para o `compare.py`).
 
 **Pronto quando:** os imports funcionam e os testes originais continuam passando.

@@ -225,3 +225,6 @@ __marimo__/
 # rag-terminal: local vector index and private documents
 .index/
 data/docs/
+
+# LangChain version: local vector index
+.index-lc/
