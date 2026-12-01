@@ -107,12 +107,12 @@ Um commit por etapa. Só avançar quando o critério de pronto for cumprido.
 **Aprender:** o que `Embeddings` e `VectorStore` escondem em relação a `embedder.py` e `store.py`.
 
 ### 3. Resposta (`generation.py`, `rag-lc ask`)
-- [ ] `ChatPromptTemplate` com o mesmo prompt.
-- [ ] `ChatOllama` com os mesmos parâmetros e as variáveis `OLLAMA_MODEL` e `OLLAMA_URL`.
-- [ ] Chain: `prompt | llm | StrOutputParser()`, com `.stream()`.
-- [ ] `--show-prompt` e lista de fontes recuperadas.
-- [ ] Mensagem clara se o Ollama estiver desligado ou o modelo não existir.
-- [ ] Teste da chain com um modelo falso do `langchain-core`.
+- [x] `ChatPromptTemplate` com o mesmo prompt.
+- [x] `ChatOllama` com os mesmos parâmetros e as variáveis `OLLAMA_MODEL` e `OLLAMA_URL`.
+- [x] Chain: `prompt | llm | StrOutputParser()`, com `.stream()`.
+- [x] `--show-prompt` e lista de fontes recuperadas.
+- [x] Mensagem clara se o Ollama estiver desligado ou o modelo não existir.
+- [x] Teste da chain com um modelo falso do `langchain-core`.
 
 **Pronto quando:** `rag-lc ask` responde com o Ollama real e o prompt exibido equivale ao original.
 **Aprender:** o operador `|` (LCEL). Buscar fora da chain no começo, para os trechos ficarem visíveis.
