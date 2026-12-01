@@ -85,9 +85,9 @@ Um commit por etapa. Só avançar quando o critério de pronto for cumprido.
 **Aprender:** como o LangChain se divide em vários pacotes.
 
 ### 1. Carregar e dividir (`ingestion.py`)
-- [ ] Loader para `.md`, `.txt` e `.pdf`.
-- [ ] `RecursiveCharacterTextSplitter` com 1000/200.
-- [ ] Testes: metadados de fonte e página; chunks dentro do tamanho.
+- [x] Loader para `.md`, `.txt` e `.pdf`.
+- [x] `RecursiveCharacterTextSplitter` com 1000/200.
+- [x] Testes: metadados de fonte e página; chunks dentro do tamanho.
 
 **Pronto quando:** dá para imprimir os chunks e compará-los com o `.index/chunks.json`
 (gerar os dois com `--chunk-size 300 --overlap 60`).
