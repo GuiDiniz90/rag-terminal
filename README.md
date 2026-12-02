@@ -87,7 +87,7 @@ All commands accept `--index <dir>` (default `.index`), and the query commands a
 
 ## Design decisions and trade-offs
 
-**Embedding model: `intfloat/multilingual-e5-small`.** It is small enough for a CPU and multilingual, so a question in Portuguese can retrieve an English document. An English-only model such as `bge-small-en` would not be a good fit for that. E5 models expect `query:` and `passage:` prefixes, which the embedder adds.
+**Embedding model: `intfloat/multilingual-e5-small`.** It is small enough for a CPU and multilingual, so a question in Portuguese can retrieve an English document when the whole corpus is English. That stops being reliable when the corpus mixes languages (see experiment 3 below). An English-only model such as `bge-small-en` would not be a good fit at all. E5 models expect `query:` and `passage:` prefixes, which the embedder adds.
 
 **Chunking: 1000 characters with 200 overlap.** A deliberately simple baseline to compare other strategies against. The size is a starting point, not a tuned value. The model truncates input beyond 512 tokens without raising an error, so `ingest` counts tokens and warns when a chunk is too long. Characters are only a proxy for tokens.
 
@@ -99,7 +99,7 @@ All commands accept `--index <dir>` (default `.index`), and the query commands a
 
 ## Observations from experiments
 
-Both come from the sample documents with small chunks:
+The first two come from the three sample documents with small chunks:
 
 ```powershell
 rag ingest data/sample --chunk-size 300 --overlap 60
@@ -125,7 +125,23 @@ With `--top-k 1` the LLM would never see the answer. Chunk boundaries and `top-k
 
 No fixed score threshold separates these cases. Retrieval always returns the `top-k` closest chunks, relevant or not, so refusing to answer is left to the prompt and the LLM.
 
-These are a handful of hand-picked questions, not an evaluation. Measuring retrieval properly is planned for phase 3.
+**3. In a mixed-language corpus, the question's language matters.** After adding two real PDFs in Portuguese (a travel-insurance policy and a résumé), the index grew to 68 chunks (300/60). *"Quantos dias de férias posso levar para o próximo ano?"* now ranked the right chunk **25th** with `multilingual-e5-small`, behind insurance table fragments, so the LLM only saw insurance text and correctly answered that it didn't know. The same question in English ranked it 1st. Retrieval failed, not generation.
+
+To compare embedding models, I asked 7 questions about the sample documents, each in Portuguese and in English, and recorded the rank of the chunk containing the answer:
+
+| Model | Dimensions | Size in HF cache | Portuguese: right chunk 1st | Portuguese: worst rank | English: right chunk 1st | Indexing 68 chunks | One query |
+|---|---|---|---|---|---|---|---|
+| `multilingual-e5-small` | 384 | 471 MB | 5 / 7 | 25 | 7 / 7 | 2.1 s | 45 ms |
+| `multilingual-e5-base` | 768 | 1.1 GB | 5 / 7 | 21 | 7 / 7 | 6.9 s | 49 ms |
+| `multilingual-e5-large` | 1024 | 2.2 GB | 5 / 7 | 8 | 7 / 7 | 23.8 s | 142 ms |
+| `bge-m3` | 1024 | 4.3 GB | **7 / 7** | **1** | 7 / 7 | 23.8 s | 166 ms |
+
+- Every model was perfect in English. The Portuguese misses were always the same two questions, about vacation and about business trips, which are also close in topic to the travel-insurance PDF. So the failure combines language and topic overlap; I did not test the two separately.
+- Larger E5 models moved the right chunk closer to the top (25th to 8th, 13th to 5th) but not into the default top 4. Only `bge-m3` fixed it.
+- Timings are single runs on CPU with the model already cached. Scores are not comparable across models (`bge-m3` scored the right chunk 0.64, E5 models around 0.8). Use ranks, not scores.
+- `bge-m3` needs no `query:`/`passage:` prefixes, and the code only adds them for E5 models. Try it with `rag ingest <folder> --model BAAI/bge-m3`. The index remembers its model, so queries use the same one.
+
+The default stays `multilingual-e5-small` for now. These are 14 hand-written questions over one small corpus, not an evaluation. Measuring retrieval properly is planned for phase 3.
 
 ## Tests
 
@@ -142,6 +158,7 @@ They cover chunking, file loading, similarity ranking, index persistence and pro
 - Chunking ignores document structure, such as headings and tables.
 - `ingest` re-embeds everything every time.
 - Ollama is the only LLM provider.
+- Retrieval is vector-only. Mixed-language corpora can bury the right chunk (see experiment 3). Hybrid search and reranking are planned for phase 3.
 
 ## Roadmap
 
