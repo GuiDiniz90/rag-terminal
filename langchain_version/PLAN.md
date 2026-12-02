@@ -119,9 +119,10 @@ Um commit por etapa. Só avançar quando o critério de pronto for cumprido.
 
 ### 4. Comparação (`compare.py`)
 
-Perguntas: as três da seção "Observations from experiments" do README, mais pelo menos
-a do limite de reembolso de refeição e duas novas. Para cada uma, anotar antes qual trecho tem a
-resposta. Mudar uma coisa por vez, com 300/60 e `top_k=3`:
+Perguntas: 7 fatos dos documentos de exemplo, cada um em português e em inglês, mais uma pergunta
+sem resposta. Para cada uma, o texto da resposta certa é definido antes de rodar. Corpora: só os
+documentos de exemplo e o corpus misto com PDFs reais. Modelos: `e5-small` e `bge-m3` (ampliação
+combinada depois do plano original). Mudar uma coisa por vez, com 300/60 e `top_k=3`:
 
 | Rodada | Chunks | Embeddings e busca | O que a diferença mostra |
 |---|---|---|---|
@@ -129,13 +130,14 @@ resposta. Mudar uma coisa por vez, com 300/60 e `top_k=3`:
 | B | originais | LangChain | efeito do wrapper de embeddings e do store |
 | C | LangChain | LangChain | efeito adicional do splitter |
 
-- [ ] Registrar posição do trecho correto e score. Para a pergunta sem resposta, só o maior score.
-- [ ] A e B devem coincidir, porque os vetores foram iguais na Etapa 2. Se diferirem, investigar.
-- [ ] Rodar `ask` nas duas versões com as mesmas perguntas e anotar as respostas, incluindo se o
+- [x] Registrar posição do trecho correto e score. Para a pergunta sem resposta, só o maior score.
+- [x] A e B devem coincidir, porque os vetores foram iguais na Etapa 2. Se diferirem, investigar.
+- [x] Rodar `ask` nas duas versões com as mesmas perguntas e anotar as respostas, incluindo se o
       modelo diz que não sabe sobre licença parental.
 
 **Pronto quando:** há uma tabela de resultados e cada diferença tem causa testada ou está marcada
 como não explicada.
+Resultados em [`COMPARISON.md`](COMPARISON.md); o script é `compare.py`.
 **Aprender:** isolar variáveis. É um ensaio para a avaliação da Fase 3. Poucas perguntas não
 permitem concluir qual versão é melhor.
 
