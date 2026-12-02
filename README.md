@@ -123,7 +123,7 @@ With `--top-k 1` the LLM would never see the answer. Chunk boundaries and `top-k
 | Quantos dias de férias posso levar para o próximo ano? | Yes | 0.807 |
 | What time does the sales model refresh? | Yes | 0.883 |
 
-No fixed score threshold separates these cases. Retrieval always returns the `top-k` closest chunks, relevant or not, so refusing to answer is left to the prompt and the LLM.
+With this model and these documents, no fixed score threshold separates these cases. Retrieval always returns the `top-k` closest chunks, relevant or not, so refusing to answer is left to the prompt and the LLM.
 
 **3. In a mixed-language corpus, the question's language matters.** After adding two real PDFs in Portuguese (a travel-insurance policy and a résumé), the index grew to 68 chunks (300/60). *"Quantos dias de férias posso levar para o próximo ano?"* now ranked the right chunk **25th** with `multilingual-e5-small`, behind insurance table fragments, so the LLM only saw insurance text and correctly answered that it didn't know. The same question in English ranked it 1st. Retrieval failed, not generation.
 
@@ -141,7 +141,25 @@ To compare embedding models, I asked 7 questions about the sample documents, eac
 - Timings are single runs on CPU with the model already cached. Scores are not comparable across models (`bge-m3` scored the right chunk 0.64, E5 models around 0.8). Use ranks, not scores.
 - `bge-m3` needs no `query:`/`passage:` prefixes, and the code only adds them for E5 models. Try it with `rag ingest <folder> --model BAAI/bge-m3`. The index remembers its model, so queries use the same one.
 
-The default stays `multilingual-e5-small` for now. These are 14 hand-written questions over one small corpus, not an evaluation. Measuring retrieval properly is planned for phase 3.
+The default stays `multilingual-e5-small` for now.
+
+**4. A better retriever changes the final answer, with the same LLM.** Using the same 68-chunk corpus, `qwen2.5:7b` and the default `top_k` of 4, I asked 5 questions in Portuguese with an index built by each embedding model (one run per question):
+
+| Question | `e5-small` | `bge-m3` |
+|---|---|---|
+| Vacation days to carry over | Said it didn't know | Correct (7 days) |
+| Meal reimbursement limit | Said it didn't know | Correct (62 USD per day) |
+| Refresh time of the sales model | Correct | Correct |
+| Parental leave policy (not in the documents) | Said it didn't know | Said it didn't know |
+| Total insurance premium (in a PDF) | Correct (R$ 60,82) | Correct (R$ 60,82) |
+
+- With `e5-small`, the 4 chunks sent for the two failed questions were all from the insurance PDF. The LLM was right to say it didn't know: retrieval failed, not generation.
+- For the vacation question, `e5-small` answered in English even though the question and the context were in Portuguese, despite the prompt asking for the question's language.
+- Details I did not verify against the retrieved text: in the `bge-m3` vacation answer, the model said the days expire on April 30 "of the following year", while the document only says April 30. It also explained how the insurance premium is composed.
+- On the question without an answer, the model cited `[1][2][3][4]` while saying it didn't know. A citation does not prove the source supports the answer.
+- Possible follow-up, from a single unanswerable question: `bge-m3` gave it a top score of 0.45 against 0.65–0.73 for the answerable ones, while `e5-small` gave 0.80 against 0.84–0.90. A score threshold might work with `bge-m3`. One question is not enough to tell.
+
+These are a few hand-written questions over one small corpus, not an evaluation. Measuring retrieval properly is planned for phase 3.
 
 ## Tests
 
