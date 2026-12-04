@@ -9,7 +9,7 @@ A pergunta a responder no final: **o que o framework faz por mim, o que ele esco
 
 **Dentro:** `ingest`, `search` e `ask` (com `--show-prompt`), testes, comparação e README.
 
-**Fora:** `chat`, histórico, interface, banco vetorial externo, reranking, outros provedores de LLM, agentes e LangGraph.
+**Fora:** histórico de conversa (o `chat` sem memória entrou depois, na Etapa 4.5), interface, banco vetorial externo, reranking, outros provedores de LLM, agentes e LangGraph.
 
 ## O que fica igual
 
@@ -140,6 +140,13 @@ como não explicada.
 Resultados em [`COMPARISON.md`](COMPARISON.md); o script é `compare.py`.
 **Aprender:** isolar variáveis. É um ensaio para a avaliação da Fase 3. Poucas perguntas não
 permitem concluir qual versão é melhor.
+
+### 4.5. Chat (`rag-lc chat`)
+- [x] Mesmo comportamento do `rag chat`: cada pergunta é independente, sem histórico; `exit` sai.
+- [x] O índice e o modelo de embeddings são carregados uma vez só.
+- [x] `retrieve` e `print_answer` compartilhados com `ask`; teste com modelos falsos.
+
+Ficou de fora de propósito: memória de conversa (`MessagesPlaceholder`, reescrita da pergunta).
 
 ### 5. Documentação
 - [ ] `langchain_version/README.md` em inglês: como rodar, equivalência entre módulos e comparação

@@ -39,6 +39,21 @@ class CliTests(unittest.TestCase):
         self.assertIn("Question: question?\n\n--- answer ---\nFake [1].", asked)
         self.assertIn("Retrieved sources:\n  [1] a.md (score", asked)
 
+    @patch.object(cli, "create_llm", lambda: FakeListChatModel(responses=["Fake [1]."]))
+    @patch.object(cli, "create_embeddings", lambda _: DeterministicFakeEmbedding(size=16))
+    def test_chat_answers_each_question_then_exits(self):
+        with tempfile.TemporaryDirectory() as folder:
+            docs, index = Path(folder, "docs"), str(Path(folder, "index"))
+            docs.mkdir()
+            Path(docs, "a.md").write_text("some content", encoding="utf-8")
+            self.run_cli("ingest", str(docs), "--index", index)
+
+            with patch("builtins.input", side_effect=["first?", "", "second?", "exit"]):
+                chatted = self.run_cli("chat", "--index", index)
+
+        self.assertEqual(chatted.count("Retrieved sources:"), 2)
+        self.assertIn("Fake [1].", chatted)
+
 
 if __name__ == "__main__":
     unittest.main()

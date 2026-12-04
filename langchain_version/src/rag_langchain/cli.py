@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 
 from langchain_core.documents import Document
+from langchain_core.vectorstores import InMemoryVectorStore
 
 from rag_langchain.generation import (
     PROMPT,
@@ -47,39 +48,70 @@ def run_ingest(args: argparse.Namespace) -> None:
     print(f"Saved {len(chunks)} vectors to '{args.index}'.")
 
 
-def retrieve(args: argparse.Namespace) -> list[tuple[Document, float]]:
-    embeddings = create_embeddings(read_model_name(args.index))
-    store = load_store(args.index, embeddings)
-    return search(store, args.question, args.top_k)
+def open_store(index: Path) -> InMemoryVectorStore:
+    embeddings = create_embeddings(read_model_name(index))
+    return load_store(index, embeddings)
 
 
-def run_search(args: argparse.Namespace) -> None:
-    results = retrieve(args)
-    for number, (document, score) in enumerate(results, start=1):
-        print(f"\n[{number}] score {score:.3f} - {citation(document)}")
-        print(document.page_content)
+def retrieve(
+    store: InMemoryVectorStore, question: str, top_k: int
+) -> list[tuple[Document, float]]:
+    return search(store, question, top_k)
 
 
-def run_ask(args: argparse.Namespace) -> None:
+def print_answer(
+    question: str, results: list[tuple[Document, float]], show_prompt: bool
+) -> None:
     # Retrieval stays outside the chain, so the chunks and scores remain visible.
-    results = retrieve(args)
     documents = [document for document, _ in results]
 
-    if args.show_prompt:
+    if show_prompt:
         messages = PROMPT.format_messages(
-            context=format_context(documents), question=args.question
+            context=format_context(documents), question=question
         )
         for message in messages:
             print(f"\n--- {message.type} ---\n{message.content}")
         print("\n--- answer ---")
 
     chain = build_chain(create_llm())
-    for token in stream_answer(chain, args.question, documents):
+    for token in stream_answer(chain, question, documents):
         print(token, end="", flush=True)
 
     print("\n\nRetrieved sources:")
     for number, (document, score) in enumerate(results, start=1):
         print(f"  [{number}] {citation(document)} (score {score:.3f})")
+
+
+def run_search(args: argparse.Namespace) -> None:
+    results = retrieve(open_store(args.index), args.question, args.top_k)
+    for number, (document, score) in enumerate(results, start=1):
+        print(f"\n[{number}] score {score:.3f} - {citation(document)}")
+        print(document.page_content)
+
+
+def run_ask(args: argparse.Namespace) -> None:
+    results = retrieve(open_store(args.index), args.question, args.top_k)
+    print_answer(args.question, results, args.show_prompt)
+
+
+def run_chat(args: argparse.Namespace) -> None:
+    store = open_store(args.index)  # load the model once for all questions
+    print("Ask about your documents. Each question is independent. Type 'exit' to quit.")
+    while True:
+        try:
+            question = input("\n> ").strip()
+        except (EOFError, KeyboardInterrupt):
+            print()
+            return
+        if question.lower() in {"exit", "quit"}:
+            return
+        if not question:
+            continue
+        try:
+            results = retrieve(store, question, args.top_k)
+            print_answer(question, results, args.show_prompt)
+        except LLMError as error:
+            print(f"\nError: {error}")
 
 
 def positive_int(value: str) -> int:
@@ -120,6 +152,12 @@ def build_parser() -> argparse.ArgumentParser:
     command.add_argument("question")
     command.add_argument("--show-prompt", action="store_true")
     command.set_defaults(handler=run_ask)
+
+    command = commands.add_parser(
+        "chat", parents=[query_options], help="ask several questions"
+    )
+    command.add_argument("--show-prompt", action="store_true")
+    command.set_defaults(handler=run_chat)
 
     return parser
 
