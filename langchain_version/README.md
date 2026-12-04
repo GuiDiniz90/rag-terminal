@@ -1,10 +1,10 @@
 # rag-terminal, LangChain version
 
-The same RAG pipeline as the [main project](../README.md), rebuilt with LangChain. It exists to answer three questions: what does the framework do for me, what does it hide, and when is it worth using?
+The same RAG pipeline as the [from-scratch version](../scratch_version/README.md), rebuilt with LangChain. It exists to answer three questions: what does the framework do for me, what does it hide, and when is it worth using?
 
 Everything else is held constant: same documents, same chunk size and overlap, same embedding model, same prompt, same LLM (`qwen2.5:7b` on Ollama, temperature 0.1). The commands are the same too: `ingest`, `search`, `ask` and `chat`.
 
-The main README says "no framework". That applies to the from-scratch version only.
+The from-scratch README says "no framework". That applies to that version only.
 
 ## Getting started
 
@@ -46,7 +46,7 @@ They use fake embeddings and a fake chat model, so neither a model download nor 
 
 ## What replaced what
 
-| Step | From scratch (`src/rag_terminal/`) | LangChain (`src/rag_langchain/`) |
+| Step | From scratch (`scratch_version/src/rag_terminal/`) | LangChain (`src/rag_langchain/`) |
 |---|---|---|
 | Load files | `loader.py`, own code | `ingestion.py`, own code, producing `Document` objects |
 | Split | `chunker.py`, split at whitespace | `RecursiveCharacterTextSplitter` |
@@ -79,14 +79,14 @@ About 16% fewer lines (non-blank, comments and docstrings included; `__init__.py
 
 ### Dependencies
 
-Counted from the two virtualenvs. The LangChain one also has the original package installed (for `compare.py`), which adds no dependencies:
+Each version installed alone in a fresh virtualenv:
 
 | | From scratch | LangChain |
 |---|---|---|
-| Packages (without `pip` and the project itself) | 47 | 71 |
-| Disk size of `site-packages` | 1141 MB | 1170 MB |
+| Packages (without `pip` and the project itself) | 49 | 73 |
+| Disk size of `site-packages` | 1152 MB | 1183 MB |
 
-LangChain adds 24 packages (`langchain-core`, `langchain-huggingface`, `langchain-ollama`, `langchain-text-splitters`, `langsmith`, `ollama`, `httpx`, `requests`, `orjson` and others). The size barely changes because `torch` dominates both. Both numbers are from the existing virtualenvs, not from fresh environments.
+LangChain adds 24 packages (`langchain-core`, `langchain-huggingface`, `langchain-ollama`, `langchain-text-splitters`, `langsmith`, `ollama`, `httpx`, `requests`, `orjson` and others). The size barely changes because `torch` dominates both. Versions were resolved on the day of the test, so the totals change over time; the 24 added packages are what to compare.
 
 ### Results
 

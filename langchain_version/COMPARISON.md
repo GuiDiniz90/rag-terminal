@@ -19,7 +19,7 @@ The comparison changes one thing at a time:
 - **Corpora:** `data/sample/` alone (3 fictional English documents, 8 or 9 chunks), and `data/` (the same plus two real PDFs in Portuguese that are not in this repository: a travel-insurance policy and a résumé, 68 chunks).
 - **Embedding models:** `intfloat/multilingual-e5-small` (the project default) and `BAAI/bge-m3`.
 
-Reproduce from the repository root, with the LangChain virtualenv active:
+Reproduce from the repository root, with the LangChain virtualenv active. The script imports both versions, so install the original into that environment first (`pip install -e scratch_version --no-deps`):
 
 ```powershell
 python langchain_version/compare.py --folder data/sample --models intfloat/multilingual-e5-small BAAI/bge-m3

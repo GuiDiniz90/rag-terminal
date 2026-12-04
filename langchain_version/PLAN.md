@@ -20,7 +20,7 @@ A pergunta a responder no final: **o que o framework faz por mim, o que ele esco
 | LLM | `qwen2.5:7b` no Ollama, `temperature=0.1`, `num_ctx=8192` |
 | Chunking | 1000 caracteres, overlap 200 |
 | Recuperação | similaridade de cosseno, `top_k=4` |
-| Prompt | mesmo texto de `src/rag_terminal/prompt.py`, mesma numeração das fontes |
+| Prompt | mesmo texto de `scratch_version/src/rag_terminal/prompt.py`, mesma numeração das fontes |
 
 ## Estrutura
 
@@ -40,8 +40,9 @@ langchain_version/
 
 - A versão LangChain **não importa** nada de `rag_terminal`. Só o `compare.py` importa as duas.
 - Ambiente separado em `langchain_version/.venv` (já ignorado pelo `.gitignore`).
-- Índice em `.index-lc/` na raiz. **Adicionar ao `.gitignore`.**
-- Como na versão original, os comandos rodam a partir da raiz do repositório.
+- Índice em `.index-lc/` (dentro de `langchain_version/`, depois da reorganização do repositório). **Adicionar ao `.gitignore`.**
+- Os comandos rodam de dentro da pasta da versão; os documentos compartilhados ficam em `../data`.
+- `compare.py` precisa da versão original instalada neste ambiente: `pip install -e ../scratch_version --no-deps`.
 
 ## Dependências
 
@@ -92,7 +93,7 @@ Um commit por etapa. Só avançar quando o critério de pronto for cumprido.
 - [x] `RecursiveCharacterTextSplitter` com 1000/200.
 - [x] Testes: metadados de fonte e página; chunks dentro do tamanho.
 
-**Pronto quando:** dá para imprimir os chunks e compará-los com o `.index/chunks.json`
+**Pronto quando:** dá para imprimir os chunks e compará-los com o `scratch_version/.index/chunks.json`
 (gerar os dois com `--chunk-size 300 --overlap 60`).
 **Aprender:** o objeto `Document` e como o splitter decide onde cortar.
 
@@ -151,7 +152,7 @@ Ficou de fora de propósito: memória de conversa (`MessagesPlaceholder`, reescr
 ### 5. Documentação
 - [x] `langchain_version/README.md` em inglês: como rodar, equivalência entre módulos e comparação
       (linhas de código, dependências instaladas, facilidade de depuração, resultados, quando usar).
-- [x] Para contar dependências: contadas nos dois ambientes virtuais existentes (não em ambientes novos; o README avisa).
+- [x] Para contar dependências: cada versão instalada sozinha em um ambiente novo (49 contra 73 pacotes).
 - [x] README raiz: link para a nova pasta, explicando que "sem framework" vale para a versão original.
 
 **Pronto quando:** alguém consegue rodar a versão LangChain seguindo só o README.
