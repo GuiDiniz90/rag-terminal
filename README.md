@@ -4,6 +4,8 @@ Retrieval-Augmented Generation **from scratch**, in the terminal. No LangChain, 
 
 The goal is to understand every piece of a RAG pipeline before reaching for tools that hide them.
 
+"No framework" describes this version only. The same pipeline is also rebuilt with LangChain in [`langchain_version/`](langchain_version/README.md), with a [comparison of the two](langchain_version/COMPARISON.md).
+
 ## How it works
 
 ```mermaid

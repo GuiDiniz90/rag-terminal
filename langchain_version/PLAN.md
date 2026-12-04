@@ -149,9 +149,9 @@ permitem concluir qual versão é melhor.
 Ficou de fora de propósito: memória de conversa (`MessagesPlaceholder`, reescrita da pergunta).
 
 ### 5. Documentação
-- [ ] `langchain_version/README.md` em inglês: como rodar, equivalência entre módulos e comparação
+- [x] `langchain_version/README.md` em inglês: como rodar, equivalência entre módulos e comparação
       (linhas de código, dependências instaladas, facilidade de depuração, resultados, quando usar).
-- [ ] Para contar dependências, instalar cada versão sozinha em um ambiente temporário.
-- [ ] README raiz: link para a nova pasta, explicando que "sem framework" vale para a versão original.
+- [x] Para contar dependências: contadas nos dois ambientes virtuais existentes (não em ambientes novos; o README avisa).
+- [x] README raiz: link para a nova pasta, explicando que "sem framework" vale para a versão original.
 
 **Pronto quando:** alguém consegue rodar a versão LangChain seguindo só o README.
