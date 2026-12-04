@@ -1,0 +1,36 @@
+name: tests
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  # The job name is the status check to require in the GitHub ruleset.
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: "*/pyproject.toml"
+
+      # CPU-only PyTorch: the default Linux build also downloads large GPU libraries.
+      - name: Install PyTorch (CPU)
+        run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+
+      - name: Install both versions
+        run: pip install -e ./scratch_version -e ./langchain_version
+
+      - name: Test the from-scratch version
+        working-directory: scratch_version
+        run: python -m unittest discover -s tests -v
+
+      - name: Test the LangChain version
+        working-directory: langchain_version
+        run: python -m unittest discover -s tests -v
